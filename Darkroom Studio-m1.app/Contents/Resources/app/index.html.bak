@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Darkroom Studio</title>
+    <link rel="stylesheet" href="styles.css?v=annotation-overlay-fix" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Great+Vibes&family=Sacramento&family=Satisfy&family=Pacifico&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <div class="mark">D</div>
+          <div>
+            <strong>Darkroom Studio</strong>
+            <span>Lightroom-style editor</span>
+          </div>
+        </div>
+        <nav class="modes" aria-label="Workspace">
+          <button class="active" data-mode="library">Library</button>
+          <button data-mode="develop">Develop</button>
+          <button data-mode="masking">Masking</button>
+          <button data-mode="export">Export</button>
+        </nav>
+        <div class="actions">
+          <button id="openApiKeyBtn" type="button">API Key</button>
+          <label class="button">
+            Import
+            <input id="fileInput" type="file" accept="image/*,.jpg,.jpeg,.png,.webp,.heic,.heif,.tif,.tiff,.cr3,.cr2,.nef,.arw,.raf,.dng" multiple hidden />
+          </label>
+          <label class="button">
+            Camera
+            <input id="cameraFolderInput" type="file" accept="image/*,.jpg,.jpeg,.png,.webp,.cr3,.cr2,.nef,.arw,.raf,.dng" webkitdirectory directory multiple hidden />
+          </label>
+          <label class="button">
+            Logo
+            <input id="logoInput" type="file" accept="image/*,.png,.jpg,.jpeg,.webp" hidden />
+          </label>
+          <button id="exportBtn">Export</button>
+          <button id="saveAsBtn">Save As</button>
+        </div>
+      </header>
+
+      <aside class="left-panel">
+        <section>
+          <div class="panel-title">Catalog</div>
+          <button class="library-item active">All Photographs <span id="photoCount">0</span></button>
+          <button class="library-item">Recent Edits <span id="editedCount">0</span></button>
+          <button class="library-item">Exports <span>0</span></button>
+        </section>
+        <section>
+          <div class="panel-title">Photo Info</div>
+          <div id="metadataBox" class="metadata">No photo selected.</div>
+          <div class="rating-row" id="ratingRow">
+            <button data-rating="1">1</button>
+            <button data-rating="2">2</button>
+            <button data-rating="3">3</button>
+            <button data-rating="4">4</button>
+            <button data-rating="5">5</button>
+          </div>
+          <button id="flagBtn" class="wide-action">Pick / Reject</button>
+        </section>
+        <section>
+          <div class="panel-title">Batch</div>
+          <button id="batchPresetBtn" class="wide-action">Apply Preset To All</button>
+          <button id="batchExportBtn" class="wide-action">Export All</button>
+        </section>
+        <section>
+          <div class="panel-title">Camera Import</div>
+          <label class="field">Source
+            <select id="cameraSource">
+              <option value="folder">USB / SD card folder</option>
+              <option value="eos">Camera utility app folder</option>
+              <option value="desktop">Desktop tether bridge</option>
+            </select>
+          </label>
+          <button id="cameraImportBtn" class="wide-action">Choose Camera Folder</button>
+          <div id="cameraStatus" class="metadata">Choose the DCIM folder from an SD card or USB-mounted camera. Works with Canon, Nikon, Sony, Fuji, and all other cameras.</div>
+        </section>
+      </aside>
+
+      <main class="workspace">
+        <div class="viewer-toolbar">
+          <div class="tool-group">
+            <button id="undoBtn">Undo</button>
+            <button id="redoBtn">Redo</button>
+            <button id="resetBtn">Reset</button>
+            <button id="beforeBtn">Before</button>
+            <button id="splitBtn">Compare</button>
+            <button id="fitBtn">Fit</button>
+            <button id="zoomOutBtn">Zoom -</button>
+            <button id="zoomInBtn">Zoom +</button>
+            <button id="zoomResetBtn">100%</button>
+            <select id="zoomSelect">
+              <option value="fit">Fit</option>
+              <option value="10">10%</option>
+              <option value="20">20%</option>
+              <option value="30">30%</option>
+              <option value="40">40%</option>
+              <option value="50">50%</option>
+              <option value="60">60%</option>
+              <option value="70">70%</option>
+              <option value="80">80%</option>
+              <option value="90">90%</option>
+              <option value="100">100%</option>
+              <option value="125">125%</option>
+              <option value="150">150%</option>
+              <option value="200">200%</option>
+            </select>
+            <button id="loupeBtn">Detail</button>
+            <span id="zoomLabel" class="zoom-label">Fit</span>
+          </div>
+          <div class="tool-group">
+            <button id="handToolBtn" class="active" data-view-tool="hand">Hand</button>
+            <button id="circleToolBtn" data-view-tool="circle">Circle</button>
+            <button id="arrowToolBtn" data-view-tool="arrow">Arrow</button>
+            <button id="cutMarkBtn">Delete Mark</button>
+            <button id="pasteMarkBtn">Duplicate Mark</button>
+            <button id="clearMarksBtn">Clear All Marks</button>
+            <button id="copyEditBtn">Copy</button>
+            <button id="pasteEditBtn">Paste</button>
+            <button id="rotateLeftBtn">Rotate -90</button>
+            <button id="rotateRightBtn">Rotate +90</button>
+            <select id="cropRatio">
+              <option value="free">Free</option>
+              <option value="1">1:1</option>
+              <option value="0.8">4:5</option>
+              <option value="1.777">16:9</option>
+              <option value="1.5">3:2</option>
+            </select>
+            <button id="cropToggleBtn">Crop</button>
+            <button id="applyCropBtn">Apply Crop</button>
+            <button id="resetCropBtn">Reset Crop</button>
+          </div>
+          <div class="status" id="statusText">Import photos to begin</div>
+        </div>
+
+        <section class="viewer" id="viewer">
+          <div class="canvas-stage" id="canvasStage">
+            <canvas id="canvas"></canvas>
+            <canvas id="beforeCanvas"></canvas>
+            <canvas id="annotationCanvas"></canvas>
+          </div>
+          <div id="splitHandle"></div>
+          <div id="cropOverlay" class="crop-overlay">
+            <div class="crop-box"></div>
+          </div>
+          <div class="empty-state" id="emptyState">
+            <h1>Darkroom Studio</h1>
+            <p>Import a photo, apply presets, tune color, add signature, export.</p>
+          </div>
+        </section>
+
+        <section class="filmstrip" id="filmstrip"></section>
+      </main>
+
+      <aside class="right-panel">
+        <section data-panel="library develop masking export">
+          <div class="panel-title">Histogram</div>
+          <canvas id="histogram" width="280" height="96"></canvas>
+        </section>
+
+        <section data-panel="develop">
+          <div class="panel-title">Tone Curve</div>
+          <canvas id="toneCurveCanvas" width="260" height="200"></canvas>
+          <div style="margin-top:5px;font-size:11px;color:var(--muted)">Click to add point · Drag to adjust · Double-click to remove</div>
+          <button id="resetToneCurveBtn" class="wide-action" style="margin-top:6px">Reset Curve</button>
+        </section>
+
+        <section id="localAdjSection" style="display:none">
+          <div class="panel-title">Radial Mask — Local Adjustment</div>
+          <div id="localAdjControls"></div>
+          <div class="control">
+            <label for="localFeather">Feather</label>
+            <input id="localFeather" type="range" min="0" max="1" step="0.05" value="0.25" />
+            <output id="localFeatherOut">0.25</output>
+          </div>
+          <label class="checkbox-field">
+            <input id="localInvert" type="checkbox" />
+            Invert (adjust outside circle)
+          </label>
+          <button id="deleteMarkBtn" class="wide-action">Delete This Mask</button>
+        </section>
+
+        <section data-panel="library develop">
+          <div class="panel-title">AI Assistant</div>
+          <div class="ai-box">
+            <button id="autoBtn">Auto Enhance</button>
+            <button id="suggestBtn">Suggest Preset</button>
+            <button id="autoCropBtn">Auto Crop</button>
+            <button id="bgBlurBtn">Bg Blur</button>
+            <button id="retouchBtn">Retouch</button>
+            <button id="upscaleBtn">Upscale</button>
+            <button id="aiEditBtn">AI Edit</button>
+            <button id="aiTestBtn">Test AI</button>
+            <div id="aiResult">Local image analysis. No upload.</div>
+          </div>
+          <label class="field">OpenAI API Key
+            <input id="apiKeyInput" type="password" placeholder="sk-..." autocomplete="off" />
+            <div class="inline-actions">
+              <button id="pasteApiKeyBtn" type="button">Paste</button>
+              <button id="copyApiKeyBtn" type="button">Copy</button>
+              <button id="clearApiKeyBtn" type="button">Clear</button>
+            </div>
+          </label>
+          <label class="checkbox-field">
+            <input id="rememberKeyInput" type="checkbox" checked />
+            Remember key on this browser
+          </label>
+          <label class="field">Prompt
+            <textarea id="aiPrompt" rows="3" placeholder="Example: make this photo cinematic, remove small distractions, keep the person realistic"></textarea>
+          </label>
+        </section>
+
+        <section data-panel="develop">
+          <div class="panel-title">Presets</div>
+          <label class="field">Category
+            <select id="presetCategory">
+              <option value="all">All presets</option>
+              <option value="featured">Featured</option>
+              <option value="bloggers">Bloggers</option>
+              <option value="portrait">Portrait</option>
+              <option value="cinematic">Cinematic</option>
+              <option value="metallic">Metallic</option>
+              <option value="film">Film</option>
+              <option value="moody">Moody</option>
+              <option value="aesthetic">Aesthetic</option>
+              <option value="holiday">Holiday</option>
+              <option value="travel">Travel</option>
+              <option value="urban">Urban</option>
+              <option value="nature">Nature</option>
+              <option value="dark">Dark</option>
+              <option value="muted">Muted</option>
+              <option value="food">Food</option>
+              <option value="orangeTeal">Orange & Teal</option>
+              <option value="blue">Blue</option>
+              <option value="retro">Retro</option>
+              <option value="male">Male</option>
+              <option value="light">Light</option>
+              <option value="creamy">Creamy</option>
+              <option value="blackwhite">Black & White</option>
+              <option value="custom">Your presets</option>
+            </select>
+          </label>
+          <label class="field">Preset
+            <select id="presetSelect"></select>
+          </label>
+          <div id="presetQuickList" class="preset-quick-list"></div>
+          <div class="preset-tools compact">
+            <button id="applyPresetBtn">Apply</button>
+            <button id="savePresetBtn">Save</button>
+            <label>
+              Import
+              <input id="presetImport" type="file" accept=".json,.xmp,text/xml" hidden />
+            </label>
+            <button id="presetExportBtn">Export</button>
+          </div>
+        </section>
+
+        <section data-panel="develop">
+          <div class="panel-title">History</div>
+          <button id="snapshotBtn" class="wide-action">Create Snapshot</button>
+          <div id="historyBox" class="metadata">No history yet.</div>
+        </section>
+
+        <section data-panel="develop">
+          <div class="panel-title">Light</div>
+          <div id="lightControls"></div>
+        </section>
+
+        <section data-panel="develop">
+          <div class="panel-title">Color</div>
+          <div id="colorControls"></div>
+        </section>
+
+        <section data-panel="develop">
+          <div class="panel-title">Effects</div>
+          <div id="effectControls"></div>
+        </section>
+
+        <section data-panel="develop">
+          <div class="panel-title">Transform</div>
+          <div id="transformControls"></div>
+        </section>
+
+        <section data-panel="develop">
+          <div class="panel-title">HSL Color Mixer</div>
+          <div id="hslControls"></div>
+        </section>
+
+        <section data-panel="develop">
+          <div class="panel-title">Color Grading</div>
+          <div id="gradingControls"></div>
+        </section>
+
+        <section data-panel="develop">
+          <div class="panel-title">Detail</div>
+          <div id="detailControls"></div>
+        </section>
+
+        <section data-panel="masking">
+          <div class="panel-title">Masking</div>
+          <div class="segmented">
+            <button data-mask="none" class="active">Global</button>
+            <button data-mask="sky">Sky</button>
+            <button data-mask="subject">Subject</button>
+            <button data-mask="background">Bg</button>
+          </div>
+          <p class="hint">Mask modes are local canvas masks for v1. Real AI masks can be connected later.</p>
+        </section>
+
+        <section data-panel="export">
+          <div class="panel-title">Signature</div>
+          <label class="field">Text <input id="watermarkText" value="Baris A." /></label>
+          <label class="field">Font
+            <select id="watermarkFont">
+              <option value="'Dancing Script', cursive">Dancing Script — Akıcı imza</option>
+              <option value="'Great Vibes', cursive">Great Vibes — Zarif kaligrafi</option>
+              <option value="'Sacramento', cursive">Sacramento — İnce, şık yazı</option>
+              <option value="'Satisfy', cursive">Satisfy — Temiz el yazısı</option>
+              <option value="'Pacifico', cursive">Pacifico — Yumuşak yuvarlak</option>
+            </select>
+          </label>
+          <div id="fontPreview" style="padding:6px 0;line-height:1.8;font-size:11px;color:#888;"></div>
+          <label class="field">Position
+            <select id="watermarkPosition">
+              <option value="bottom-right">Bottom right</option>
+              <option value="bottom-left">Bottom left</option>
+              <option value="top-right">Top right</option>
+              <option value="top-left">Top left</option>
+              <option value="strip">Bottom strip</option>
+            </select>
+          </label>
+          <label class="field">Format
+            <select id="exportFormat">
+              <option value="png">PNG - lossless</option>
+              <option value="jpeg">JPEG - smaller file</option>
+            </select>
+          </label>
+          <label class="field">JPEG Quality
+            <input id="exportQuality" type="range" min="60" max="100" value="100" />
+            <output id="exportQualityOut">100</output>
+          </label>
+          <label class="field">Resize Width <input id="exportWidth" type="number" min="0" placeholder="Original" /></label>
+          <label class="field">Resize Height <input id="exportHeight" type="number" min="0" placeholder="Original" /></label>
+          <div id="watermarkControls"></div>
+          <button id="exportPanelBtn" class="wide-action">Export</button>
+          <button id="savePanelBtn" class="wide-action">Save To Folder</button>
+        </section>
+      </aside>
+    </div>
+
+    <div id="apiKeyModal" class="modal-backdrop is-hidden" aria-hidden="true">
+      <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="apiKeyModalTitle">
+        <div class="modal-header">
+          <div>
+            <div id="apiKeyModalTitle" class="modal-title">OpenAI API Key</div>
+            <div class="modal-subtitle">Paste or type your key here.</div>
+          </div>
+          <button id="closeApiKeyBtn" type="button">Close</button>
+        </div>
+        <label class="field">API Key
+          <input id="apiKeyInputModal" type="password" placeholder="sk-..." autocomplete="off" />
+        </label>
+        <div class="inline-actions">
+          <button id="pasteApiKeyBtnModal" type="button">Paste</button>
+          <button id="copyApiKeyBtnModal" type="button">Copy</button>
+          <button id="clearApiKeyBtnModal" type="button">Clear</button>
+        </div>
+        <label class="checkbox-field">
+          <input id="rememberKeyInputModal" type="checkbox" checked />
+          Remember key on this browser
+        </label>
+        <div id="apiKeyModalStatus" class="metadata">Ready.</div>
+      </div>
+    </div>
+
+    <script src="app.js?v=api-key-modal-fix"></script>
+  </body>
+</html>

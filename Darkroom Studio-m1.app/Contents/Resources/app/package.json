@@ -1,0 +1,8 @@
+{
+  "name": "darkroom-studio",
+  "version": "1.0.0",
+  "description": "Darkroom Studio desktop photo editor",
+  "main": "electron-main.js",
+  "author": "Baris Adiyaman",
+  "license": "UNLICENSED"
+}
